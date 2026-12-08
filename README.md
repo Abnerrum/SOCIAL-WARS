@@ -1,6 +1,10 @@
-# PRIME WARS — Nova Fronteira | v0.4
+# PRIME WARS — Nova Fronteira | v0.5
 
 Jogo independente de estratégia em tempo real de Abner Luiz, inspirado nas mecânicas de Social Wars. Referência de preservação: [AcidCaos/socialwarriors](https://github.com/AcidCaos/socialwarriors) (GPL-3.0). As novas mecânicas foram implementadas em HTML5 sem importar os arquivos Flash, sprites, sons ou código do jogo original.
+
+## Atualização visual v0.5
+
+Interface azul-marinho e dourada, abas de Base/Exército/Comando, ícones de catálogo, terreno com montanhas, água, vegetação e bordas elevadas, e construções redesenhadas em Canvas. O servidor Python Flask fornece as rotas de conta e salvamento, além de `/api/game-info` e `/health`. Os gráficos são procedurais, não imagens do Social Wars original.
 
 ## Modos de jogo
 
