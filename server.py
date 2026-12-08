@@ -1,4 +1,4 @@
-import os, json, sqlite3, secrets, re
+import os, json, sqlite3, secrets, re, math
 from pathlib import Path
 from flask import Flask, request, session, jsonify, send_from_directory
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -46,7 +46,23 @@ def home():
 
 @app.get("/health")
 def health():
-    return jsonify(ok=True)
+    return jsonify(ok=True, version="0.5")
+
+@app.get("/api/game-info")
+def game_info():
+    return jsonify(name="PRIME WARS", version="0.5",
+        modes=["campaign", "survival", "sandbox"],
+        engine="HTML5 Canvas", server="Python Flask",
+        multiplayer=False)
+
+@app.after_request
+def security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "same-origin"
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 @app.get("/api/me")
 def me():
@@ -100,7 +116,16 @@ def save():
     data=request.get_json(silent=True)
     if not isinstance(data,dict) or data.get("v")!=1 or not isinstance(data.get("b"),list) or not isinstance(data.get("u"),list) or not isinstance(data.get("r"),list) or len(data["r"])!=4:
         return jsonify(error="Progresso inválido"),400
-    payload=json.dumps(data,ensure_ascii=False,allow_nan=False)
+    if any(type(v) not in (int,float) or not math.isfinite(v) or v<0 for v in data["r"]):
+        return jsonify(error="Recursos inválidos"),400
+    if type(data.get("sector")) is not int or not 1<=data["sector"]<=5:
+        return jsonify(error="Setor inválido"),400
+    if data.get("mode","campaign") not in ("campaign","survival","sandbox"):
+        return jsonify(error="Modo inválido"),400
+    try:
+        payload=json.dumps(data,ensure_ascii=False,allow_nan=False)
+    except (ValueError, TypeError):
+        return jsonify(error="Progresso inválido"),400
     with connect() as c:
         c.execute("INSERT INTO saves(player_id,payload) VALUES (?,?) ON CONFLICT(player_id) DO UPDATE SET payload=excluded.payload,updated=CURRENT_TIMESTAMP",(uid,payload))
     return jsonify(ok=True)
